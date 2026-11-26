@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Idioms Explorer, Quiz &amp; Weekly Leaderboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="app-header">
+      <h1>English Idioms Explorer</h1>
+      <p class="subtitle">10 unique idioms per page, click any card for definition &amp; visual, clear all 10 batches to master the site, and climb the weekly leaderboard.</p>
+
+      <div class="player-bar">
+        <label for="player-name-input" class="player-label">Player:</label>
+        <input
+          id="player-name-input"
+          class="player-input"
+          type="text"
+          maxlength="24"
+          placeholder="Your name"
+        />
+        <span id="completion-badge" class="completion-badge">Cleared: 0 / 10 Batches</span>
+      </div>
+
+      <div class="controls-row">
+        <button id="show-idioms-btn" class="primary-btn" type="button">
+          Show Next Batch
+        </button>
+
+        <div class="server-picker">
+          <label for="server-select" class="server-label">Global Server:</label>
+          <select id="server-select" class="server-select" aria-label="Select Global Server">
+            <option value="global-auto">Global Edge (Auto)</option>
+            <option value="us-east">US East (Virginia)</option>
+            <option value="eu-central">EU Central (Frankfurt)</option>
+            <option value="me-south">Middle East (Riyadh / Cairo)</option>
+            <option value="ap-east">Asia Pacific (Singapore)</option>
+          </select>
+          <span id="server-status" class="server-status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="server-ping">-- ms</span>
+          </span>
+        </div>
+
+        <span id="batch-indicator" class="batch-indicator" aria-live="polite">
+          Batch 1 / 10 (10 / 100 unique idioms shown)
+        </span>
+      </div>
+    </header>
+
+    <main>
+      <section id="study-section" class="study-section">
+        <div
+          id="idioms-grid"
+          class="idioms-grid"
+          aria-live="polite"
+          aria-label="Idiom cards"
+        ></div>
+
+        <div class="page-footer-actions">
+          <button id="open-quiz-btn" class="submit-btn" type="button">
+            Submit &amp; Start Quiz
+          </button>
+        </div>
+      </section>
+
+      <section id="quiz-section" class="quiz-section hidden" aria-live="polite">
+        <div class="quiz-header">
+          <div>
+            <span class="quiz-badge" id="quiz-batch-label">Batch 1 Quiz</span>
+            <h2>Test Your Knowledge</h2>
+            <p class="quiz-subtitle">
+              Part 1: Choose the right meaning (3 choices) &bull; Part 2: Complete the sentence with the right idiom (3 choices)
+            </p>
+          </div>
+          <div class="quiz-header-controls">
+            <div class="difficulty-picker" role="group" aria-label="Quiz Difficulty">
+              <button class="diff-btn active" type="button" data-diff="easy">
+                Easy (+10 pts)
+              </button>
+              <button class="diff-btn" type="button" data-diff="hard">
+                Hard (+25 pts)
+              </button>
+              <button class="diff-btn" type="button" data-diff="impossible">
+                Impossible (+50 pts)
+              </button>
+            </div>
+            <button id="back-to-study-btn" class="secondary-btn" type="button">
+              &larr; Back to Idioms
+            </button>
+          </div>
+        </div>
+
+        <form id="quiz-form" class="quiz-form">
+          <div class="quiz-block">
+            <h3 class="quiz-block-title">Part 1: Choose the Correct Meaning</h3>
+            <div id="mcq-container" class="questions-list"></div>
+          </div>
+
+          <div class="quiz-block">
+            <h3 class="quiz-block-title">Part 2: Complete the Sentence</h3>
+            <div id="complete-container" class="questions-list"></div>
+          </div>
+
+          <div class="quiz-actions">
+            <button id="grade-quiz-btn" class="submit-btn" type="submit">
+              Submit Answers
+            </button>
+            <button id="retry-quiz-btn" class="secondary-btn hidden" type="button">
+              Retry Quiz
+            </button>
+            <button id="next-after-quiz-btn" class="primary-btn hidden" type="button">
+              Next Batch &rarr;
+            </button>
+          </div>
+
+          <div id="quiz-result" class="quiz-result hidden" role="status"></div>
+        </form>
+      </section>
+
+      <section id="leaderboard-section" class="leaderboard-section" aria-live="polite">
+        <div class="leaderboard-header">
+          <div>
+            <span id="week-range-label" class="quiz-badge">Weekly Cycle</span>
+            <h2>Weekly Leaderboard</h2>
+            <p class="leaderboard-subtitle">
+              Scores reset at the end of every week. Finish all 10 batches to complete the site and earn the Site Master bonus.
+            </p>
+          </div>
+          <div class="leaderboard-actions">
+            <button id="export-excel-btn" class="export-btn" type="button">
+              Export Excel (.csv)
+            </button>
+            <button id="reset-week-btn" class="secondary-btn" type="button">
+              New Week Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Difficulty</th>
+                <th>Batches Cleared</th>
+                <th>Weekly Points</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div
+    id="idiom-modal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-idiom-title"
+  >
+    <div class="modal-card">
+      <button id="close-modal-btn" class="modal-close-btn" type="button" aria-label="Close modal">
+        &times;
+      </button>
+
+      <div id="modal-visual-stage" class="modal-visual-stage">
+        <span id="modal-emoji" class="modal-emoji" aria-hidden="true"></span>
+        <svg id="modal-svg" class="modal-svg" viewBox="0 0 240 120" aria-hidden="true"></svg>
+      </div>
+
+      <h2 id="modal-idiom-title" class="modal-idiom-title"></h2>
+
+      <div class="modal-section">
+        <span class="modal-label">Definition &amp; Meaning</span>
+        <p id="modal-meaning" class="modal-meaning"></p>
+      </div>
+
+      <div class="modal-section">
+        <span class="modal-label">Example in Context</span>
+        <p id="modal-example" class="modal-example"></p>
+      </div>
+
+      <div class="modal-footer-meta">
+        <span id="modal-server-tag" class="modal-server-tag"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
